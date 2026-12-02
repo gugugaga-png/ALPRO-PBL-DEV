@@ -1,0 +1,11 @@
+[
+  {"id": 1, "nama_kategori": "Teknik Informatika"},
+  {"id": 2, "nama_kategori": "Multimedia dan Desain"},
+  {"id": 3, "nama_kategori": "Teknik Elektro"},
+  {"id": 4, "nama_kategori": "Telekomunikasi"},
+  {"id": 5, "nama_kategori": "Teknik Mesin"},
+  {"id": 6, "nama_kategori": "Teknik Sipil"},
+  {"id": 7, "nama_kategori": "Akuntansi dan Keuangan"},
+  {"id": 8, "nama_kategori": "Administrasi dan Bisnis"},
+  {"id": 9, "nama_kategori": "Grafika dan Penerbitan"}
+]

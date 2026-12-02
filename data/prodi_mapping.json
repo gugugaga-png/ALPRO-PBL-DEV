@@ -1,0 +1,23 @@
+[
+  {"kode_jurusan": "01", "nama_jurusan": "Teknik Informatika dan Komputer", "kode_prodi": "01", "nama_prodi": "Teknik Informatika", "kategori_relevan": [1]},
+  {"kode_jurusan": "01", "nama_jurusan": "Teknik Informatika dan Komputer", "kode_prodi": "02", "nama_prodi": "Teknik Multimedia Digital", "kategori_relevan": [1, 2]},
+  {"kode_jurusan": "01", "nama_jurusan": "Teknik Informatika dan Komputer", "kode_prodi": "03", "nama_prodi": "Teknik Multimedia dan Jaringan", "kategori_relevan": [1, 2, 4]},
+  {"kode_jurusan": "02", "nama_jurusan": "Teknik Elektro", "kode_prodi": "01", "nama_prodi": "Teknik Listrik", "kategori_relevan": [3]},
+  {"kode_jurusan": "02", "nama_jurusan": "Teknik Elektro", "kode_prodi": "02", "nama_prodi": "Telekomunikasi", "kategori_relevan": [3, 4]},
+  {"kode_jurusan": "02", "nama_jurusan": "Teknik Elektro", "kode_prodi": "03", "nama_prodi": "Elektronika Industri", "kategori_relevan": [3]},
+  {"kode_jurusan": "03", "nama_jurusan": "Teknik Mesin", "kode_prodi": "01", "nama_prodi": "Teknik Mesin", "kategori_relevan": [5]},
+  {"kode_jurusan": "03", "nama_jurusan": "Teknik Mesin", "kode_prodi": "02", "nama_prodi": "Teknologi Rekayasa Manufaktur", "kategori_relevan": [5]},
+  {"kode_jurusan": "03", "nama_jurusan": "Teknik Mesin", "kode_prodi": "03", "nama_prodi": "Teknologi Rekayasa Konversi Energi", "kategori_relevan": [5, 3]},
+  {"kode_jurusan": "04", "nama_jurusan": "Teknik Sipil", "kode_prodi": "01", "nama_prodi": "Konstruksi Gedung", "kategori_relevan": [6]},
+  {"kode_jurusan": "04", "nama_jurusan": "Teknik Sipil", "kode_prodi": "02", "nama_prodi": "Konstruksi Sipil", "kategori_relevan": [6]},
+  {"kode_jurusan": "04", "nama_jurusan": "Teknik Sipil", "kode_prodi": "03", "nama_prodi": "Teknik Perancangan Jalan dan Jembatan", "kategori_relevan": [6]},
+  {"kode_jurusan": "05", "nama_jurusan": "Akuntansi", "kode_prodi": "01", "nama_prodi": "Akuntansi", "kategori_relevan": [7]},
+  {"kode_jurusan": "05", "nama_jurusan": "Akuntansi", "kode_prodi": "02", "nama_prodi": "Keuangan dan Perbankan", "kategori_relevan": [7]},
+  {"kode_jurusan": "05", "nama_jurusan": "Akuntansi", "kode_prodi": "03", "nama_prodi": "Akuntansi Keuangan", "kategori_relevan": [7]},
+  {"kode_jurusan": "06", "nama_jurusan": "Administrasi Niaga", "kode_prodi": "01", "nama_prodi": "Administrasi Bisnis", "kategori_relevan": [8]},
+  {"kode_jurusan": "06", "nama_jurusan": "Administrasi Niaga", "kode_prodi": "02", "nama_prodi": "Administrasi Bisnis Terapan", "kategori_relevan": [8]},
+  {"kode_jurusan": "06", "nama_jurusan": "Administrasi Niaga", "kode_prodi": "03", "nama_prodi": "MICE", "kategori_relevan": [8]},
+  {"kode_jurusan": "07", "nama_jurusan": "Teknik Grafika dan Penerbitan", "kode_prodi": "01", "nama_prodi": "Desain Grafis", "kategori_relevan": [9, 2]},
+  {"kode_jurusan": "07", "nama_jurusan": "Teknik Grafika dan Penerbitan", "kode_prodi": "02", "nama_prodi": "Penerbitan", "kategori_relevan": [9]},
+  {"kode_jurusan": "07", "nama_jurusan": "Teknik Grafika dan Penerbitan", "kode_prodi": "03", "nama_prodi": "Teknologi Industri Cetak Kemasan", "kategori_relevan": [9]}
+]

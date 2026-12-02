@@ -1,0 +1,12 @@
+[
+  {"id": 1, "kategori_id": 1, "user_id": 2, "judul": "Algoritma dan Pemrograman", "stok": 5, "tahun_terbit": 2024, "jumlah_halaman": 320},
+  {"id": 2, "kategori_id": 1, "user_id": 2, "judul": "Matematika Diskrit", "stok": 3, "tahun_terbit": 2022, "jumlah_halaman": 280},
+  {"id": 3, "kategori_id": 1, "user_id": 2, "judul": "Sistem Operasi", "stok": 4, "tahun_terbit": 2023, "jumlah_halaman": 410},
+  {"id": 4, "kategori_id": 4, "user_id": 3, "judul": "Dasar Telekomunikasi", "stok": 3, "tahun_terbit": 2023, "jumlah_halaman": 250},
+  {"id": 5, "kategori_id": 4, "user_id": 3, "judul": "Jaringan Komunikasi", "stok": 2, "tahun_terbit": 2021, "jumlah_halaman": 300},
+  {"id": 6, "kategori_id": 4, "user_id": 3, "judul": "Sistem Komunikasi Digital", "stok": 2, "tahun_terbit": 2024, "jumlah_halaman": 340},
+  {"id": 7, "kategori_id": 3, "user_id": 3, "judul": "Dasar Teknik Listrik", "stok": 4, "tahun_terbit": 2020, "jumlah_halaman": 260},
+  {"id": 8, "kategori_id": 7, "user_id": 2, "judul": "Pengantar Akuntansi", "stok": 6, "tahun_terbit": 2022, "jumlah_halaman": 380},
+  {"id": 9, "kategori_id": 5, "user_id": 3, "judul": "Mekanika Teknik", "stok": 3, "tahun_terbit": 2019, "jumlah_halaman": 290},
+  {"id": 10, "kategori_id": 9, "user_id": 2, "judul": "Desain Grafis Dasar", "stok": 5, "tahun_terbit": 2025, "jumlah_halaman": 220}
+]

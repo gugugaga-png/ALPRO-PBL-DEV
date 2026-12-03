@@ -1,377 +1,182 @@
-// pengembalian.h - Pengembalian, hitung denda otomatis, tandai lunas, lihat semua peminjaman
-#include <iostream>
-#include <string>
+// pengembalian.h - Modul Pengembalian Buku, Kalkulasi Denda & Pelunasan Denda (Indra Hadi Wibowo)
+#pragma once
+#include "data.h"
+#include "utils.h"
+#include "lookup.h"
+#include "json_storage.h"
 
-using namespace std;
+// =========================================================================
+// 1. FUNGSI HITUNG DENDA OTOMATIS
+// Menghitung selisih hari keterlambatan dan mengalikan dengan Rp5.000/hari
+// =========================================================================
+inline int hitungDendaOtomatis(const string& tglJatuhTempo, const string& tglKembali, int& hariTelat) {
+    // hitungSelisihHari(awal, akhir) berasal dari utils.h:
+    // Mengembalikan nilai positif jika tglKembali lebih lambat dari tglJatuhTempo
+    int selisih = hitungSelisihHari(tglJatuhTempo, tglKembali);
 
-const int MAX_DATA = 100;
-const int TARIF_DENDA = 5000; // Rp5.000 per hari keterlambatan
-
-// Tabel buku (array paralel)
-int idBuku[MAX_DATA];
-string judulBuku[MAX_DATA];
-int stokBuku[MAX_DATA];
-int jumlahBuku = 0;
-
-// Tabel peminjaman (array paralel)
-int idPinjam[MAX_DATA];
-int idUserPinjam[MAX_DATA];
-int idBukuPinjam[MAX_DATA];
-string tglPinjam[MAX_DATA];
-string tglJatuhTempo[MAX_DATA];
-string tglKembali[MAX_DATA];
-string statusPinjam[MAX_DATA]; // menunggu, disetujui, ditolak, dipinjam, dikembalikan
-int dendaPinjam[MAX_DATA];
-int statusLunas[MAX_DATA]; // 1 = lunas / tidak ada denda, 0 = belum lunas
-int jumlahPinjam = 0;
-
-// Mengecek apakah format tanggal YYYY-MM-DD valid
-bool cekFormatTanggal(string tgl) {
-    if (tgl.length() != 10) {
-        return false;
+    if (selisih > 0) {
+        hariTelat = selisih;
+        // TARIF_DENDA_PER_HARI = 5000 (diambil dari konstanta di models.h)
+        return hariTelat * TARIF_DENDA_PER_HARI;
+    } else {
+        // Jika dikembalikan tepat waktu atau lebih awal, tidak ada keterlambatan maupun denda
+        hariTelat = 0;
+        return 0;
     }
-    if (tgl[4] != '-' || tgl[7] != '-') {
-        return false;
+}
+
+// =========================================================================
+// 2. FITUR PROSES PENGEMBALIAN BUKU (ADMIN)
+// Mengubah status dipinjam -> dikembalikan, menghitung denda, dan menambah stok buku (+1)
+// =========================================================================
+inline void prosesPengembalianBuku() {
+    cout << "\n====================================\n";
+    cout << "     PROSES PENGEMBALIAN BUKU       \n";
+    cout << "====================================\n";
+
+    // Langkah 1: Tampilkan semua peminjaman yang saat ini berstatus "dipinjam"
+    bool adaDipinjam = false;
+    for (size_t i = 0; i < list_peminjaman.size(); i++) {
+        if (list_peminjaman[i].status == "dipinjam") {
+            cetakPeminjaman(list_peminjaman[i]); // Fungsi cetak dari lookup.h
+            adaDipinjam = true;
+        }
     }
-    for (int i = 0; i < 10; i++) {
-        if (i == 4 || i == 7) {
+
+    // Jika tidak ada buku yang sedang dipinjam, hentikan fungsi
+    if (!adaDipinjam) {
+        cout << "[INFO] Tidak ada buku yang sedang berstatus 'dipinjam'.\n";
+        return;
+    }
+
+    // Langkah 2: Minta admin memasukkan ID peminjaman yang akan dikembalikan
+    int idPinjam = inputAngkaAman("\nMasukkan ID peminjaman yang dikembalikan (0 untuk batal): ");
+    if (idPinjam == 0) return;
+
+    // Cari data peminjaman di list_peminjaman berdasarkan ID (fungsi dari lookup.h)
+    Peminjaman* p = cariPeminjamanById(idPinjam);
+
+    // Validasi: Pastikan ID ada dan statusnya benar-benar "dipinjam"
+    if (p == nullptr) {
+        cout << "[!] Gagal: ID peminjaman " << idPinjam << " tidak ditemukan.\n";
+        return;
+    }
+    if (p->status != "dipinjam") {
+        cout << "[!] Gagal: Transaksi ini tidak bisa dikembalikan (status saat ini: " << p->status << ").\n";
+        return;
+    }
+
+    // Langkah 3: Input tanggal pengembalian aktual dan validasi format YYYY-MM-DD
+    cout << "Tanggal Pinjam      : " << p->tanggal_pinjam << "\n";
+    cout << "Tanggal Jatuh Tempo : " << p->tanggal_jatuh_tempo << "\n";
+
+    string tglKembaliInput;
+    while (true) {
+        tglKembaliInput = inputTeks("Masukkan Tanggal Kembali Aktual (YYYY-MM-DD): ");
+
+        // Cek format YYYY-MM-DD valid memakai tanggalValid() dari utils.h
+        if (!tanggalValid(tglKembaliInput)) {
+            cout << "[!] Format tanggal tidak valid. Contoh benar: 2026-12-08\n";
             continue;
         }
-        if (tgl[i] < '0' || tgl[i] > '9') {
-            return false;
+        // Cek agar tanggal kembali tidak lebih awal daripada tanggal pinjam
+        if (hitungSelisihHari(p->tanggal_pinjam, tglKembaliInput) < 0) {
+            cout << "[!] Tanggal kembali tidak boleh sebelum tanggal pinjam (" << p->tanggal_pinjam << ").\n";
+            continue;
         }
-    }
-    return true;
-}
-
-// Mengambil tahun, bulan, dan hari dari string YYYY-MM-DD
-int ambilTahun(string tgl) {
-    return stoi(tgl.substr(0, 4));
-}
-
-int ambilBulan(string tgl) {
-    return stoi(tgl.substr(5, 2));
-}
-
-int ambilHari(string tgl) {
-    return stoi(tgl.substr(8, 2));
-}
-
-// Mengecek tahun kabisat
-bool cekKabisat(int tahun) {
-    if ((tahun % 4 == 0 && tahun % 100 != 0) || (tahun % 400 == 0)) {
-        return true;
-    }
-    return false;
-}
-
-// Mengembalikan jumlah hari pada bulan tertentu
-int hariDalamBulan(int bulan, int tahun) {
-    if (bulan == 1 || bulan == 3 || bulan == 5 || bulan == 7 ||
-        bulan == 8 || bulan == 10 || bulan == 12) {
-        return 31;
-    } else if (bulan == 4 || bulan == 6 || bulan == 9 || bulan == 11) {
-        return 30;
-    } else if (bulan == 2) {
-        if (cekKabisat(tahun)) {
-            return 29;
-        } else {
-            return 28;
-        }
-    }
-    return 30;
-}
-
-// Mengubah tanggal YYYY-MM-DD menjadi jumlah hari total
-int tanggalKeHari(string tgl) {
-    int tahun = ambilTahun(tgl);
-    int bulan = ambilBulan(tgl);
-    int hari = ambilHari(tgl);
-
-    int total = 0;
-    for (int y = 1; y < tahun; y++) {
-        if (cekKabisat(y)) {
-            total += 366;
-        } else {
-            total += 365;
-        }
-    }
-    for (int m = 1; m < bulan; m++) {
-        total += hariDalamBulan(m, tahun);
-    }
-    total += hari;
-    return total;
-}
-
-// Menghitung jumlah hari keterlambatan
-int hitungHariTelat(string jatuhTempo, string kembali) {
-    int hariJT = tanggalKeHari(jatuhTempo);
-    int hariKembali = tanggalKeHari(kembali);
-
-    if (hariKembali > hariJT) {
-        return hariKembali - hariJT;
-    }
-    return 0;
-}
-
-// Menghitung denda keterlambatan (Rp5.000 per hari)
-int hitungDenda(int hariTelat) {
-    return hariTelat * TARIF_DENDA;
-}
-
-// Mencari indeks buku berdasarkan ID
-int cariIndexBuku(int idCari) {
-    for (int i = 0; i < jumlahBuku; i++) {
-        if (idBuku[i] == idCari) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-// Mencari indeks peminjaman berdasarkan ID
-int cariIndexPinjam(int idCari) {
-    for (int i = 0; i < jumlahPinjam; i++) {
-        if (idPinjam[i] == idCari) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-// Input data buku secara manual
-void inputBuku() {
-    int n;
-    cout << "\n=== INPUT DATA BUKU ===\n";
-    cout << "Jumlah buku yang akan diinput: ";
-    cin >> n;
-    cin.ignore();
-
-    for (int i = 0; i < n; i++) {
-        if (jumlahBuku >= MAX_DATA) {
-            cout << "Data buku sudah penuh.\n";
-            break;
-        }
-        cout << "\nBuku ke-" << (jumlahBuku + 1) << "\n";
-        cout << "ID Buku    : ";
-        cin >> idBuku[jumlahBuku];
-        cin.ignore();
-        cout << "Judul Buku : ";
-        getline(cin, judulBuku[jumlahBuku]);
-        cout << "Stok Buku  : ";
-        cin >> stokBuku[jumlahBuku];
-        jumlahBuku++;
-    }
-    cout << "Data buku berhasil disimpan.\n";
-}
-
-// Input data peminjaman secara manual
-void inputPeminjaman() {
-    int n;
-    cout << "\n=== INPUT DATA PEMINJAMAN ===\n";
-    cout << "Jumlah data peminjaman yang akan diinput: ";
-    cin >> n;
-
-    for (int i = 0; i < n; i++) {
-        if (jumlahPinjam >= MAX_DATA) {
-            cout << "Data peminjaman sudah penuh.\n";
-            break;
-        }
-        cout << "\nPeminjaman ke-" << (jumlahPinjam + 1) << "\n";
-        cout << "ID Peminjaman               : ";
-        cin >> idPinjam[jumlahPinjam];
-        cout << "ID User                     : ";
-        cin >> idUserPinjam[jumlahPinjam];
-        cout << "ID Buku                     : ";
-        cin >> idBukuPinjam[jumlahPinjam];
-        cout << "Tanggal Pinjam (YYYY-MM-DD) : ";
-        cin >> tglPinjam[jumlahPinjam];
-        cout << "Jatuh Tempo (YYYY-MM-DD)    : ";
-        cin >> tglJatuhTempo[jumlahPinjam];
-
-        tglKembali[jumlahPinjam] = "-";
-        statusPinjam[jumlahPinjam] = "dipinjam";
-        dendaPinjam[jumlahPinjam] = 0;
-        statusLunas[jumlahPinjam] = 1;
-        jumlahPinjam++;
-    }
-    cout << "Data peminjaman berhasil disimpan.\n";
-}
-
-// Melihat seluruh data buku dan peminjaman
-void lihatSemuaData() {
-    cout << "\n=== DATA BUKU ===\n";
-    if (jumlahBuku == 0) {
-        cout << "Belum ada data buku.\n";
-    } else {
-        for (int i = 0; i < jumlahBuku; i++) {
-            cout << "ID: " << idBuku[i]
-                 << " | Judul: " << judulBuku[i]
-                 << " | Stok: " << stokBuku[i] << "\n";
-        }
+        break;
     }
 
-    cout << "\n=== DATA PEMINJAMAN ===\n";
-    if (jumlahPinjam == 0) {
-        cout << "Belum ada data peminjaman.\n";
-    } else {
-        for (int i = 0; i < jumlahPinjam; i++) {
-            cout << "ID Pinjam: " << idPinjam[i]
-                 << " | User: " << idUserPinjam[i]
-                 << " | Buku: " << idBukuPinjam[i]
-                 << " | Pinjam: " << tglPinjam[i]
-                 << " | Jatuh Tempo: " << tglJatuhTempo[i]
-                 << " | Kembali: " << tglKembali[i]
-                 << " | Status: " << statusPinjam[i]
-                 << " | Denda: Rp" << dendaPinjam[i]
-                 << " | Bayar: " << (statusLunas[i] == 1 ? "Lunas" : "Belum Lunas") << "\n";
-        }
-    }
-}
+    // Langkah 4: Hitung hari keterlambatan dan total denda secara otomatis
+    int hariTelat = 0;
+    int totalDenda = hitungDendaOtomatis(p->tanggal_jatuh_tempo, tglKembaliInput, hariTelat);
 
-// Fitur 1 & 2: Pengembalian Buku dan Hitung Denda Otomatis
-void prosesPengembalianBuku() {
-    int idCari;
-    string tglKembaliInput;
+    // Langkah 5: Perbarui data transaksi peminjaman
+    p->tanggal_kembali = tglKembaliInput;
+    p->status = "dikembalikan";
+    p->denda = totalDenda;
 
-    cout << "\n=== PROSES PENGEMBALIAN BUKU ===\n";
-    cout << "Masukkan ID Peminjaman: ";
-    cin >> idCari;
-
-    int idx = cariIndexPinjam(idCari);
-    if (idx == -1) {
-        cout << "Data peminjaman tidak ditemukan.\n";
-        return;
-    }
-
-    if (statusPinjam[idx] != "dipinjam") {
-        cout << "Buku tidak bisa diproses karena statusnya '" << statusPinjam[idx] << "'.\n";
-        return;
-    }
-
-    cout << "Tanggal Jatuh Tempo: " << tglJatuhTempo[idx] << "\n";
-    cout << "Masukkan Tanggal Kembali (YYYY-MM-DD): ";
-    cin >> tglKembaliInput;
-
-    if (!cekFormatTanggal(tglKembaliInput)) {
-        cout << "Format tanggal tidak valid. Gunakan YYYY-MM-DD.\n";
-        return;
-    }
-
-    int hariTelat = hitungHariTelat(tglJatuhTempo[idx], tglKembaliInput);
-    int totalDenda = hitungDenda(hariTelat);
-
-    tglKembali[idx] = tglKembaliInput;
-    statusPinjam[idx] = "dikembalikan";
-    dendaPinjam[idx] = totalDenda;
-
+    // Sesuai models.h, status_denda bernilai: "tidak_ada", "belum_lunas", atau "lunas"
     if (totalDenda > 0) {
-        statusLunas[idx] = 0; // Belum lunas
+        p->status_denda = "belum_lunas"; // Akun otomatis terblokir dari pinjam baru (dicek di peminjaman.h)
     } else {
-        statusLunas[idx] = 1; // Lunas / tidak ada denda
+        p->status_denda = "tidak_ada";
     }
 
-    int idxBuku = cariIndexBuku(idBukuPinjam[idx]);
-    if (idxBuku != -1) {
-        stokBuku[idxBuku] = stokBuku[idxBuku] + 1;
+    // Langkah 6: Kembalikan stok buku (+1) di list_buku
+    Buku* buku = cariBukuById(p->buku_id);
+    if (buku != nullptr) {
+        buku->stok = buku->stok + 1;
     }
 
-    cout << "\n--- Ringkasan Pengembalian ---\n";
-    cout << "ID Peminjaman : " << idPinjam[idx] << "\n";
-    if (idxBuku != -1) {
-        cout << "Judul Buku    : " << judulBuku[idxBuku] << "\n";
-        cout << "Stok Sekarang : " << stokBuku[idxBuku] << "\n";
+    // Langkah 7: Simpan perubahan ke file buku.json dan peminjaman.json (dari json_storage.h)
+    saveBukuJSON();
+    savePeminjamanJSON();
+
+    // Langkah 8: Tampilkan ringkasan bukti pengembalian ke layar
+    cout << "\n--- RINGKASAN PENGEMBALIAN BUKU ---\n";
+    cout << "ID Peminjaman   : " << p->id << "\n";
+    cout << "Peminjam        : " << getNamaUser(p->user_id) << "\n";
+    cout << "Judul Buku      : " << getNamaBuku(p->buku_id) << "\n";
+    if (buku != nullptr) {
+        cout << "Stok Buku Baru  : " << buku->stok << "\n";
     }
-    cout << "Tanggal Pinjam: " << tglPinjam[idx] << "\n";
-    cout << "Jatuh Tempo   : " << tglJatuhTempo[idx] << "\n";
-    cout << "Tgl Kembali  : " << tglKembali[idx] << "\n";
-    cout << "Status        : " << statusPinjam[idx] << "\n";
-    cout << "Hari Terlambat: " << hariTelat << " hari\n";
-    cout << "Total Denda   : Rp" << dendaPinjam[idx] << "\n";
-    if (statusLunas[idx] == 1) {
-        cout << "Status Bayar  : Lunas\n";
-    } else {
-        cout << "Status Bayar  : Belum Lunas\n";
-    }
+    cout << "Jatuh Tempo     : " << p->tanggal_jatuh_tempo << "\n";
+    cout << "Tanggal Kembali : " << p->tanggal_kembali << "\n";
+    cout << "Keterlambatan   : " << hariTelat << " hari\n";
+    cout << "Total Denda     : Rp" << p->denda << "\n";
+    cout << "Status Denda    : " << p->status_denda << "\n";
+    cout << "[OK] Pengembalian berhasil diproses dan disimpan ke JSON.\n";
 }
 
-// Fitur 3: Tandai Denda Lunas
-void tandaiDendaLunas() {
-    cout << "\n=== TANDAI DENDA LUNAS ===\n";
-    bool adaTunggakan = false;
+// =========================================================================
+// 3. FITUR KELOLA / TANDAI DENDA LUNAS (ADMIN)
+// Mengubah status_denda dari "belum_lunas" menjadi "lunas" setelah dibayar
+// =========================================================================
+inline void menuKelolaDenda() {
+    cout << "\n====================================\n";
+    cout << "      KELOLA & LUNASI DENDA         \n";
+    cout << "====================================\n";
 
-    for (int i = 0; i < jumlahPinjam; i++) {
-        if (dendaPinjam[i] > 0 && statusLunas[i] == 0) {
+    // Langkah 1: Tampilkan daftar transaksi yang memiliki denda "belum_lunas"
+    bool adaTunggakan = false;
+    for (size_t i = 0; i < list_peminjaman.size(); i++) {
+        if (list_peminjaman[i].status_denda == "belum_lunas" && list_peminjaman[i].denda > 0) {
+            cetakPeminjaman(list_peminjaman[i]);
             adaTunggakan = true;
-            cout << "ID Pinjam: " << idPinjam[i]
-                 << " | User ID: " << idUserPinjam[i]
-                 << " | Jatuh Tempo: " << tglJatuhTempo[i]
-                 << " | Kembali: " << tglKembali[i]
-                 << " | Denda: Rp" << dendaPinjam[i] << "\n";
         }
     }
 
     if (!adaTunggakan) {
-        cout << "Tidak ada denda yang belum lunas.\n";
+        cout << "[INFO] Tidak ada tagihan denda yang belum lunas.\n";
         return;
     }
 
-    int idCari;
-    char konfirmasi;
-    cout << "Masukkan ID Peminjaman yang sudah dibayar: ";
-    cin >> idCari;
+    // Langkah 2: Pilih ID peminjaman yang dendanya sudah dibayar di perpustakaan
+    int idPinjam = inputAngkaAman("\nMasukkan ID peminjaman yang sudah dilunasi (0 untuk batal): ");
+    if (idPinjam == 0) return;
 
-    int idx = cariIndexPinjam(idCari);
-    if (idx == -1) {
-        cout << "ID Peminjaman tidak ditemukan.\n";
+    Peminjaman* p = cariPeminjamanById(idPinjam);
+    if (p == nullptr) {
+        cout << "[!] Gagal: ID peminjaman tidak ditemukan.\n";
         return;
     }
 
-    if (dendaPinjam[idx] == 0 || statusLunas[idx] == 1) {
-        cout << "Transaksi ini tidak memiliki denda yang belum lunas.\n";
+    // Validasi: Pastikan transaksi tersebut memang berstatus "belum_lunas"
+    if (p->status_denda != "belum_lunas" || p->denda <= 0) {
+        cout << "[!] Gagal: Transaksi ID " << idPinjam << " tidak memiliki tunggakan denda aktif.\n";
         return;
     }
 
-    cout << "Konfirmasi pembayaran denda Rp" << dendaPinjam[idx] << " untuk ID " << idPinjam[idx] << "? (y/n): ";
-    cin >> konfirmasi;
+    // Langkah 3: Konfirmasi pelunasan dari admin
+    string konfirmasi = inputTeks("Konfirmasi pembayaran tunai Rp" + to_string(p->denda) + " dari " + getNamaUser(p->user_id) + "? (y/n): ");
 
-    if (konfirmasi == 'y' || konfirmasi == 'Y') {
-        statusLunas[idx] = 1;
-        cout << "Denda berhasil ditandai LUNAS.\n";
+    if (konfirmasi == "y" || konfirmasi == "Y") {
+        // Ubah status_denda menjadi "lunas" sehingga peminjam bisa meminjam buku lagi
+        p->status_denda = "lunas";
+        savePeminjamanJSON();
+        cout << "[OK] Denda sebesar Rp" << p->denda << " berhasil ditandai LUNAS.\n";
     } else {
-        cout << "Dibatalkan. Status denda tetap Belum Lunas.\n";
+        cout << "[INFO] Pelunasan dibatalkan. Status denda tetap 'belum_lunas'.\n";
     }
-}
-
-int main() {
-    int menu;
-    do {
-        cout << "\n=== SISTEM PENGEMBALIAN BUKU & KALKULASI DENDA ===\n";
-        cout << "1. Input Data Buku\n";
-        cout << "2. Input Data Peminjaman\n";
-        cout << "3. Lihat Data Buku & Peminjaman\n";
-        cout << "4. Proses Pengembalian Buku & Hitung Denda\n";
-        cout << "5. Tandai Denda Lunas\n";
-        cout << "0. Keluar\n";
-        cout << "Pilih menu: ";
-        cin >> menu;
-
-        if (menu == 1) {
-            inputBuku();
-        } else if (menu == 2) {
-            inputPeminjaman();
-        } else if (menu == 3) {
-            lihatSemuaData();
-        } else if (menu == 4) {
-            prosesPengembalianBuku();
-        } else if (menu == 5) {
-            tandaiDendaLunas();
-        } else if (menu == 0) {
-            cout << "Program selesai.\n";
-        } else {
-            cout << "Pilihan tidak valid.\n";
-        }
-    } while (menu != 0);
-
-    return 0;
 }

@@ -9,9 +9,12 @@ inline void runSeederAkun() {
         {1, "A001",     "Admin Perpustakaan",  "admin@pnj.ac.id",    hashPassword("admin123"),    "admin"},
         {2, "P001",     "Penerbit Informatika", "penerbit1@mail.com", hashPassword("penulis123"),  "penulis_penerbit"},
         {3, "P002",     "Penulis Teknik",       "penulis2@mail.com",  hashPassword("penulis123"),  "penulis_penerbit"},
-        {4, "26010101", "Budi Santoso (TI)",    "budi@pnj.ac.id",     hashPassword("user123"),     "user"},
-        {5, "26020210", "Sari Wulandari (Telkom)", "sari@pnj.ac.id",  hashPassword("user123"),     "user"},
-        {6, "26050101", "Andi Pratama (Akuntansi)", "andi@pnj.ac.id", hashPassword("user123"),     "user"}
+        {4, "26010101", "Izaz Laudza(TI)",    "izaz@pnj.ac.id",     hashPassword("user123"),     "user"},
+        {5, "26020210", "Pascal Triarso (Telkom)", "Pascal@pnj.ac.id",  hashPassword("user123"),     "user"},
+        {6, "26050101", "Malik Mahogany (Akuntansi)", "Malik@pnj.ac.id", hashPassword("user123"),     "user"},
+        {7, "26030101", "Lazwardi Aulia (Mesin)",  "Lazwardi@pnj.ac.id",     hashPassword("user123"),     "user"},
+        {8, "26040101", "Siti Maumunah (Sipil)",  "Siti@pnj.ac.id",     hashPassword("user123"),     "user"}
+
     };
     list_kategori = {
         {1, "Teknik Informatika"}, {2, "Multimedia dan Desain"}, {3, "Teknik Elektro"},

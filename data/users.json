@@ -2,7 +2,9 @@
   {"id": 1, "nim": "A001", "nama": "Admin Perpustakaan", "email": "admin@pnj.ac.id", "password_hash": "a3737979fe04d906", "role": "admin"},
   {"id": 2, "nim": "P001", "nama": "Penerbit Informatika", "email": "penerbit1@mail.com", "password_hash": "021ff280e9323c55", "role": "penulis_penerbit"},
   {"id": 3, "nim": "P002", "nama": "Penulis Teknik", "email": "penulis2@mail.com", "password_hash": "021ff280e9323c55", "role": "penulis_penerbit"},
-  {"id": 4, "nim": "26010101", "nama": "Budi Santoso (TI)", "email": "budi@pnj.ac.id", "password_hash": "3e64b5f34f946cf0", "role": "user"},
-  {"id": 5, "nim": "26020210", "nama": "Sari Wulandari (Telkom)", "email": "sari@pnj.ac.id", "password_hash": "3e64b5f34f946cf0", "role": "user"},
-  {"id": 6, "nim": "26050101", "nama": "Andi Pratama (Akuntansi)", "email": "andi@pnj.ac.id", "password_hash": "3e64b5f34f946cf0", "role": "user"}
+  {"id": 4, "nim": "26010101", "nama": "Izaz Laudza(TI)", "email": "izaz@pnj.ac.id", "password_hash": "3e64b5f34f946cf0", "role": "user"},
+  {"id": 5, "nim": "26020210", "nama": "Pascal Triarso (Telkom)", "email": "Pascal@pnj.ac.id", "password_hash": "3e64b5f34f946cf0", "role": "user"},
+  {"id": 6, "nim": "26050101", "nama": "Malik Mahogany (Akuntansi)", "email": "Malik@pnj.ac.id", "password_hash": "3e64b5f34f946cf0", "role": "user"},
+  {"id": 7, "nim": "26030101", "nama": "Lazwardi Aulia (Mesin)", "email": "Lazwardi@pnj.ac.id", "password_hash": "3e64b5f34f946cf0", "role": "user"},
+  {"id": 8, "nim": "26040101", "nama": "Siti Maumunah (Sipil)", "email": "Siti@pnj.ac.id", "password_hash": "3e64b5f34f946cf0", "role": "user"}
 ]

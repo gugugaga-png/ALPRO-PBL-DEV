@@ -1,9 +1,9 @@
 // pengembalian.h - Modul Pengembalian Buku, Kalkulasi Denda, Pelunasan Denda & Lihat Semua Peminjaman
 #pragma once // Cegah header di-include berulang kali saat kompilasi
-#include "data.h"         // Akses struktur data global (list_peminjaman, list_buku, dll.)
-#include "utils.h"        // Fungsi bantu input, validasi tanggal, dan hitung selisih hari
-#include "lookup.h"       // Fungsi pencarian data by ID & pencetakan data (cariPeminjamanById, cetakPeminjaman)
-#include "json_storage.h" // Fungsi baca/tulis persistensi data ke file JSON
+#include "data.h"         
+#include "utils.h"        
+#include "lookup.h"       
+#include "json_storage.h" 
 
 // =========================================================================
 // 1. FUNGSI HITUNG DENDA
@@ -191,4 +191,4 @@ inline void lihatSemuaPeminjaman() {
 // 5. ALIAS KOMPATIBILITAS NAMA LAMA
 // Dipertahankan karena menu.h masih memanggil kelolaDenda()
 // =========================================================================
-inline void kelolaDenda() { menuKelolaDenda(); } // Wrapper ke menuKelolaDenda()
+inline void kelolaDenda() { menuKelolaDenda(); } // fungsi penerus ke menuKelolaDenda()

@@ -10,19 +10,17 @@
 // Dipisah agar logika hitung hari telat, tarif denda, dan return ganda rapi
 // =========================================================================
 
-// Jumlah hari terlambat (0 jika tepat waktu / lebih awal)
 // const string& dipakai agar tidak menyalin string besar & aman tidak terubah
 inline int hitungHariTelat(const string& jatuh_tempo, const string& kembali) {
     int s = hitungSelisihHari(jatuh_tempo, kembali); // Positif jika kembali lewat dari jatuh tempo
-    return s > 0 ? s : 0; // Cegah nilai negatif jika kembali lebih awal atau tepat waktu
+    return s > 0 ? s : 0; 
 }
 
 // Total denda = hari telat x tarif per hari (TARIF_DENDA_PER_HARI dari models.h)
 inline int hitungDenda(int hari_telat) {
-    return hari_telat * TARIF_DENDA_PER_HARI; // Kalkulasi tarif denda sesuai aturan sistem
+    return hari_telat * TARIF_DENDA_PER_HARI; 
 }
 
-// Pass-by-reference pada hariTelat agar fungsi bisa mengembalikan 2 nilai:
 // 1) jumlah hari telat lewat parameter referensi, 2) total denda lewat return value
 inline int hitungDendaOtomatis(const string& tglJatuhTempo, const string& tglKembali, int& hariTelat) {
     hariTelat = hitungHariTelat(tglJatuhTempo, tglKembali);
@@ -40,13 +38,13 @@ inline void prosesPengembalianBuku() {
 
     // Filter dan tampilkan hanya transaksi yang masih berstatus "dipinjam"
     bool adaDipinjam = false;
-    for (size_t i = 0; i < list_peminjaman.size(); i++) { // size_t sesuai tipe ukuran vector
+    for (size_t i = 0; i < list_peminjaman.size(); i++) { 
         if (list_peminjaman[i].status == "dipinjam") {
             cetakPeminjaman(list_peminjaman[i]);
             adaDipinjam = true;
         }
     }
-    if (!adaDipinjam) { // !adaDipinjam = tidak ada transaksi aktif yang bisa dikembalikan
+    if (!adaDipinjam) { 
         cout << "[INFO] Tidak ada buku yang sedang berstatus 'dipinjam'.\n";
         return; // Early return agar tidak lanjut memproses input jika daftar kosong
     }

@@ -11,7 +11,7 @@
 // =========================================================================
 
 // const string& dipakai agar tidak menyalin string besar & aman tidak terubah
-inline int hitungHariTelat(const string& jatuh_tempo, const string& kembali) {
+inline int hitungHariTelat(const string& jatuh_tempo, const string& kembali) { //def gand
     int s = hitungSelisihHari(jatuh_tempo, kembali); // Positif jika kembali lewat dari jatuh tempo
     return s > 0 ? s : 0; 
 }

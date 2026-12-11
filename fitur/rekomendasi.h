@@ -34,7 +34,7 @@ inline void tampilkanRekomendasi(const string& nim) {
     // LAMBDA. (auto=tipe, direkomendasikan=nama variabel, [&kategori]=capture, (const Buku& buku)=parameter -> Buku=struct, &=akses objek tanpa edit, buku=nama parameter.)
     auto direkomendasikan = [&kategori](const Buku& buku) {
         return buku.stok > 0 &&
-               std::find(kategori.begin(), kategori.end(), buku.kategori_id) != kategori.end();
+               std::find(kategori.begin(), kategori.end(), buku.kategori_id) != kategori.end(); //begin=awal vector kat, end=posisi setelah elemen terakhir vector, kategori.id=id kategori yg dicari dr kategori relevan
     };
 
     cout << "\n=== REKOMENDASI BUKU PRODI: " << prodi->nama_prodi
